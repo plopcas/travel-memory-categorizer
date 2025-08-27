@@ -17,7 +17,7 @@ describe('Preprocessing Module', () => {
     });
 
     it('should normalize quotes', () => {
-      const input = '"Smart quotes" and 'single quotes'';
+      const input = '"Smart quotes" and \'single quotes\'';
       const result = preprocessingService.normalizeText(input);
 
       expect(result).toBe('"Smart quotes" and "single quotes"');

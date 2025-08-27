@@ -101,7 +101,7 @@ export class PreprocessingService {
       'or', 'so', 'if', 'when', 'where', 'why', 'how', 'what', 'who',
       'which', 'can', 'could', 'would', 'should', 'may', 'might', 'must',
       'shall', 'do', 'does', 'did', 'have', 'had', 'been', 'being',
-      'am', 'were', 'get', 'got', 'go', 'went', 'come', 'came'
+      'am', 'were', 'get', 'got', 'go', 'come', 'came'
     ]);
 
     return tokens.filter(token => !stopWords.has(token.toLowerCase()));
@@ -111,11 +111,9 @@ export class PreprocessingService {
    * Clean and prepare text for location extraction
    */
   prepareForLocationExtraction(text: string): string {
-    let prepared = this.normalizeText(text);
-    
-    // Preserve location-relevant punctuation and capitalization
-    prepared = text.replace(/\s+/g, ' ').trim();
-    
+    // Start with original text to preserve capitalization for location names
+    let prepared = text.replace(/\s+/g, ' ').trim();
+
     // Remove common travel-related noise words that might interfere with location detection
     const noisePatterns = [
       /\b(visited|went to|traveled to|trip to|vacation in|holiday in)\b/gi,

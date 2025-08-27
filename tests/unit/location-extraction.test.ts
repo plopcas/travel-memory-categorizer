@@ -57,7 +57,7 @@ describe('Location Extraction Module', () => {
     it('should handle city aliases', async () => {
       const text = 'NYC is an amazing city';
       const result = await locationExtractionService.extractLocation(text);
-      
+
       expect(result.location.country).toBe('United States');
       expect(result.location.city).toBe('New York');
       expect(result.confidence).toBeGreaterThan(0.5);

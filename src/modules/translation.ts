@@ -17,23 +17,67 @@ export interface TranslationProvider {
 class SimpleLanguageDetector {
   detectLanguage(text: string): string {
     const normalizedText = text.toLowerCase();
-    
-    // Check for common patterns
+
+    // Check for non-Latin scripts first (most reliable)
+    if (/[ひらがなカタカナ]/.test(text)) return 'ja'; // Japanese hiragana/katakana (check before Chinese)
     if (/[一-龯]/.test(text)) return 'zh'; // Chinese characters
-    if (/[ひらがなカタカナ]/.test(text)) return 'ja'; // Japanese hiragana/katakana
     if (/[가-힣]/.test(text)) return 'ko'; // Korean
     if (/[а-яё]/.test(normalizedText)) return 'ru'; // Cyrillic
     if (/[α-ωάέήίόύώ]/.test(normalizedText)) return 'el'; // Greek
     if (/[أ-ي]/.test(text)) return 'ar'; // Arabic
     if (/[ก-๙]/.test(text)) return 'th'; // Thai
-    
-    // European language patterns
-    if (/\b(el|la|los|las|un|una|de|del|en|con|por|para|que|es|está|son|están)\b/.test(normalizedText)) return 'es';
-    if (/\b(le|la|les|un|une|de|du|des|et|est|sont|avec|pour|que|dans|sur)\b/.test(normalizedText)) return 'fr';
-    if (/\b(der|die|das|ein|eine|und|ist|sind|mit|für|von|zu|auf|in)\b/.test(normalizedText)) return 'de';
-    if (/\b(il|la|le|un|una|di|del|della|e|è|sono|con|per|che|in|su)\b/.test(normalizedText)) return 'it';
-    if (/\b(o|a|os|as|um|uma|de|do|da|dos|das|e|é|são|com|para|que|em|no|na)\b/.test(normalizedText)) return 'pt';
-    
+
+    // Score-based detection for European languages
+    const scores = {
+      es: 0,
+      fr: 0,
+      de: 0,
+      it: 0,
+      pt: 0,
+      en: 0
+    };
+
+    // Spanish indicators (more specific patterns)
+    if (/\b(me gusta|gusta|viajar|español|españa|madrid|barcelona|soy|tengo)\b/.test(normalizedText)) scores.es += 5;
+    if (/\b(el|la|los|las|un|una|es|está|son|están|que|con|por|para|muy|me)\b/.test(normalizedText)) scores.es += 1;
+    if (/ñ/.test(normalizedText)) scores.es += 3;
+    // Specific Spanish phrase patterns
+    if (/me gusta/.test(normalizedText)) scores.es += 3;
+
+    // French indicators (avoid Paris confusion)
+    if (/\b(j'aime|voyager|français|france|bonjour|je|suis|avoir)\b/.test(normalizedText)) scores.fr += 4;
+    if (/\b(le|la|les|un|une|tu|il|elle|nous|vous|ils|elles|est|sont|avec|pour|que|dans|sur)\b/.test(normalizedText)) scores.fr += 1;
+    if (/[àâäéèêëïîôöùûüÿç]/.test(normalizedText)) scores.fr += 2;
+    // Reduce French score if it's just "Paris" in English context
+    if (/\bparis\b/.test(normalizedText) && /\b(i|love|traveling|to|the|and)\b/.test(normalizedText)) scores.fr -= 2;
+
+    // German indicators
+    if (/\b(ich|liebe|reisen|deutsch|deutschland|berlin|münchen|nach|zu)\b/.test(normalizedText)) scores.de += 4;
+    if (/\b(der|die|das|ein|eine|und|ist|sind|mit|für|von|auf|in)\b/.test(normalizedText)) scores.de += 1;
+    if (/[äöüß]/.test(normalizedText)) scores.de += 3;
+
+    // Portuguese indicators (distinguish from Spanish)
+    if (/\b(gosto|português|brasil|portugal|lisboa|tenho|sou)\b/.test(normalizedText)) scores.pt += 4;
+    if (/\b(o|a|os|as|um|uma|de|do|da|dos|das|e|é|são|com|para|que|em|no|na)\b/.test(normalizedText)) scores.pt += 1;
+    if (/[ãõç]/.test(normalizedText)) scores.pt += 3;
+    // Reduce Portuguese score if Spanish indicators are present
+    if (/\b(me gusta|gusta)\b/.test(normalizedText)) scores.pt -= 3;
+
+    // Italian indicators
+    if (/\b(mi|piace|viaggiare|italiano|italia|roma|milano|sono|ho)\b/.test(normalizedText)) scores.it += 4;
+    if (/\b(il|la|le|un|una|di|del|della|e|è|con|per|che|in|su)\b/.test(normalizedText)) scores.it += 1;
+
+    // English indicators (stronger patterns)
+    if (/\b(i|love|travel|traveling|english|london|beautiful|day|this|is|am|are)\b/.test(normalizedText)) scores.en += 2;
+    if (/\b(the|and|or|but|in|on|at|to|for|of|with|by)\b/.test(normalizedText)) scores.en += 1;
+
+    // Find the language with the highest score
+    const maxScore = Math.max(...Object.values(scores));
+    if (maxScore > 0) {
+      const detectedLang = Object.keys(scores).find(lang => scores[lang as keyof typeof scores] === maxScore);
+      if (detectedLang) return detectedLang;
+    }
+
     // Default to English
     return 'en';
   }

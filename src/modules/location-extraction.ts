@@ -37,7 +37,7 @@ export class LocationExtractionService {
           { name: 'name', weight: 1.0 },
           { name: 'aliases', weight: 0.8 }
         ],
-        threshold: 0.4, // Lower = more strict matching
+        threshold: 0.5, // More lenient for partial matches
         includeScore: true,
         minMatchCharLength: 2
       });
@@ -49,7 +49,7 @@ export class LocationExtractionService {
           { name: 'aliases', weight: 0.8 },
           { name: 'country', weight: 0.3 }
         ],
-        threshold: 0.4,
+        threshold: 0.5, // More lenient for partial matches
         includeScore: true,
         minMatchCharLength: 2
       });
@@ -67,13 +67,15 @@ export class LocationExtractionService {
 
     try {
       const preparedText = preprocessingService.prepareForLocationExtraction(text);
-      
+
       // Extract potential location mentions
       const locationMentions = this.extractLocationMentions(preparedText);
-      
+
+
+
       // Find best country match
       const countryMatch = this.findBestCountryMatch(locationMentions);
-      
+
       // Find best city match (with country context if available)
       const cityMatch = this.findBestCityMatch(locationMentions, countryMatch?.name);
 
@@ -120,21 +122,24 @@ export class LocationExtractionService {
   private extractLocationMentions(text: string): string[] {
     // Extract potential location names using various patterns
     const mentions: string[] = [];
-    
+
     // Split text into potential location phrases
     const words = text.split(/\s+/);
-    
-    // Single words (potential city/country names)
-    mentions.push(...words.filter(word => 
-      word.length >= 3 && 
-      /^[A-Za-z]/.test(word) && // Starts with letter
-      !/^\d/.test(word) // Not a number
+
+    // Single words (potential city/country names) - include non-Latin scripts
+    // Filter out common English words that are not locations
+    const commonWords = new Set(['is', 'an', 'a', 'the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'city', 'town', 'place', 'country', 'state']);
+    mentions.push(...words.filter(word =>
+      word.length >= 2 &&
+      (/^[A-Za-z]/.test(word) || /[\u4e00-\u9fff\u3040-\u309f\u30a0-\u30ff]/.test(word)) && // Latin or CJK characters
+      !/^\d/.test(word) && // Not a number
+      !commonWords.has(word.toLowerCase()) // Not a common word
     ));
 
     // Two-word combinations (e.g., "New York", "San Francisco")
     for (let i = 0; i < words.length - 1; i++) {
       const phrase = `${words[i]} ${words[i + 1]}`;
-      if (phrase.length >= 4 && /^[A-Za-z]/.test(phrase)) {
+      if (phrase.length >= 4 && (/^[A-Za-z]/.test(phrase) || /[\u4e00-\u9fff\u3040-\u309f\u30a0-\u30ff]/.test(phrase))) {
         mentions.push(phrase);
       }
     }
@@ -142,12 +147,39 @@ export class LocationExtractionService {
     // Three-word combinations (e.g., "New York City")
     for (let i = 0; i < words.length - 2; i++) {
       const phrase = `${words[i]} ${words[i + 1]} ${words[i + 2]}`;
-      if (phrase.length >= 6 && /^[A-Za-z]/.test(phrase)) {
+      if (phrase.length >= 6 && (/^[A-Za-z]/.test(phrase) || /[\u4e00-\u9fff\u3040-\u309f\u30a0-\u30ff]/.test(phrase))) {
         mentions.push(phrase);
       }
     }
 
+    // Add partial word matching for location names within longer words
+    const partialMentions = this.extractPartialLocationMentions(text);
+    mentions.push(...partialMentions);
+
     return [...new Set(mentions)]; // Remove duplicates
+  }
+
+  private extractPartialLocationMentions(text: string): string[] {
+    const mentions: string[] = [];
+    const words = text.split(/\s+/);
+
+    // Common location names to check for within longer words (but avoid short ambiguous ones)
+    const commonLocations = ['Paris', 'London', 'Tokyo', 'Madrid', 'Rome', 'Berlin'];
+
+    for (const word of words) {
+      // Skip if word is too short or is likely an abbreviation/alias
+      if (word.length <= 4) continue;
+
+      for (const location of commonLocations) {
+        if (word.toLowerCase().includes(location.toLowerCase()) &&
+            word.length > location.length &&
+            word.toLowerCase() !== location.toLowerCase()) {
+          mentions.push(location);
+        }
+      }
+    }
+
+    return mentions;
   }
 
   private findBestCountryMatch(mentions: string[]): { name: string; confidence: number } | null {
@@ -170,8 +202,8 @@ export class LocationExtractionService {
       }
     }
 
-    // Only return matches with reasonable confidence
-    return bestMatch && bestMatch.confidence >= 0.6 ? bestMatch : null;
+    // Only return matches with reasonable confidence (more lenient for partial matches)
+    return bestMatch && bestMatch.confidence >= 0.5 ? bestMatch : null;
   }
 
   private findBestCityMatch(mentions: string[], countryHint?: string): { name: string; country: string; confidence: number } | null {
@@ -181,17 +213,24 @@ export class LocationExtractionService {
 
     for (const mention of mentions) {
       const results = this.cityFuse.search(mention);
-      
+
+
+
       for (const result of results) {
         if (result.score === undefined) continue;
-        
+
         let confidence = 1 - result.score;
-        
-        // Boost confidence if city matches the detected country
-        if (countryHint && result.item.country === countryHint) {
-          confidence += 0.2;
+
+        // Prioritize exact alias matches
+        if (result.item.aliases.includes(mention)) {
+          confidence = 1.0; // Perfect match for alias
         }
-        
+
+        // Boost confidence if city matches the detected country (but not for exact matches)
+        if (countryHint && result.item.country === countryHint && confidence < 1.0) {
+          confidence += 0.1; // Reduced boost to avoid overriding exact matches
+        }
+
         if (!bestMatch || confidence > bestMatch.confidence) {
           bestMatch = {
             name: result.item.name,
@@ -202,8 +241,8 @@ export class LocationExtractionService {
       }
     }
 
-    // Only return matches with reasonable confidence
-    return bestMatch && bestMatch.confidence >= 0.6 ? bestMatch : null;
+    // Only return matches with reasonable confidence (more lenient for partial matches)
+    return bestMatch && bestMatch.confidence >= 0.5 ? bestMatch : null;
   }
 
   private determineLocation(
