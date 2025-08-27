@@ -1,0 +1,87 @@
+{
+  "themes": {
+    "Food": {
+      "keywords": [
+        "coffee", "café", "restaurant", "dinner", "lunch", "breakfast", "food", "eat", "eating",
+        "meal", "cuisine", "dish", "cooking", "chef", "menu", "wine", "beer", "drink", "bar",
+        "pub", "bistro", "bakery", "market", "street food", "local food", "traditional food",
+        "pizza", "pasta", "sushi", "ramen", "tapas", "croissant", "gelato", "ice cream",
+        "chocolate", "dessert", "sweet", "spicy", "delicious", "tasty", "flavor", "taste"
+      ]
+    },
+    "Culture": {
+      "keywords": [
+        "museum", "gallery", "art", "history", "culture", "cultural", "heritage", "monument",
+        "statue", "architecture", "building", "church", "cathedral", "temple", "palace",
+        "castle", "fortress", "ruins", "ancient", "historic", "exhibition", "show", "theater",
+        "theatre", "opera", "concert", "music", "festival", "celebration", "tradition",
+        "traditional", "local culture", "customs", "ceremony", "ritual", "dance", "performance"
+      ]
+    },
+    "Outdoors": {
+      "keywords": [
+        "hiking", "mountain", "beach", "sea", "ocean", "lake", "river", "forest", "park",
+        "nature", "natural", "landscape", "scenery", "view", "sunset", "sunrise", "walking",
+        "trekking", "climbing", "swimming", "surfing", "diving", "snorkeling", "fishing",
+        "camping", "outdoor", "adventure", "trail", "path", "wildlife", "animals", "birds",
+        "flowers", "trees", "garden", "botanical", "national park", "reserve", "safari"
+      ]
+    },
+    "Shopping": {
+      "keywords": [
+        "shopping", "shop", "store", "market", "bazaar", "mall", "boutique", "souvenir",
+        "gift", "buy", "buying", "purchase", "sale", "discount", "bargain", "price",
+        "expensive", "cheap", "fashion", "clothes", "clothing", "jewelry", "craft", "handmade",
+        "local products", "specialty", "unique", "antique", "vintage", "designer", "brand"
+      ]
+    },
+    "Transportation": {
+      "keywords": [
+        "train", "bus", "plane", "flight", "airport", "station", "taxi", "uber", "metro",
+        "subway", "tram", "ferry", "boat", "ship", "cruise", "car", "rental", "driving",
+        "walking", "bicycle", "bike", "scooter", "motorcycle", "transport", "travel",
+        "journey", "trip", "route", "road", "highway", "bridge", "tunnel", "traffic"
+      ]
+    },
+    "Accommodation": {
+      "keywords": [
+        "hotel", "hostel", "accommodation", "stay", "staying", "room", "bed", "sleep",
+        "sleeping", "night", "nights", "check-in", "check-out", "booking", "reservation",
+        "airbnb", "guesthouse", "inn", "resort", "lodge", "cabin", "apartment", "villa",
+        "suite", "luxury", "budget", "cheap", "expensive", "comfortable", "cozy", "view"
+      ]
+    },
+    "Entertainment": {
+      "keywords": [
+        "fun", "entertainment", "party", "nightlife", "club", "disco", "dancing", "dance",
+        "music", "live music", "band", "concert", "show", "performance", "comedy", "laugh",
+        "game", "games", "sport", "sports", "football", "soccer", "basketball", "tennis",
+        "golf", "swimming", "gym", "fitness", "spa", "massage", "relax", "relaxing"
+      ]
+    },
+    "People": {
+      "keywords": [
+        "friend", "friends", "family", "people", "local", "locals", "guide", "tour guide",
+        "meeting", "met", "conversation", "talk", "talking", "language", "communication",
+        "friendly", "kind", "helpful", "nice", "interesting", "story", "stories", "experience",
+        "shared", "together", "group", "solo", "alone", "couple", "romantic", "love"
+      ]
+    },
+    "Learning": {
+      "keywords": [
+        "learn", "learning", "education", "school", "university", "course", "class", "lesson",
+        "workshop", "seminar", "lecture", "study", "studying", "knowledge", "skill", "skills",
+        "language", "practice", "experience", "discover", "discovery", "explore", "exploring",
+        "research", "information", "facts", "history", "science", "art", "craft", "technique"
+      ]
+    },
+    "Miscellaneous": {
+      "keywords": [
+        "other", "various", "different", "general", "misc", "miscellaneous", "random",
+        "unexpected", "surprise", "interesting", "unique", "special", "memorable", "amazing",
+        "wonderful", "beautiful", "incredible", "fantastic", "great", "good", "bad", "terrible",
+        "weather", "rain", "sunny", "cold", "hot", "warm", "cool", "climate", "season"
+      ]
+    }
+  }
+}
