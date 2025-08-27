@@ -6,7 +6,7 @@ import { logger } from '../utils/logger';
 
 const searchRoute: FastifyPluginAsync = async (fastify) => {
   fastify.get('/search', {
-    // schema: searchRouteSchema, // Temporarily disabled for testing
+    schema: searchRouteSchema,
     handler: async (request, reply) => {
       try {
         const query = request.query as {

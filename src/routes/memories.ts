@@ -6,7 +6,7 @@ import { logger } from '../utils/logger';
 
 const memoriesRoute: FastifyPluginAsync = async (fastify) => {
   fastify.get('/memories', {
-    // schema: memoriesRouteSchema, // Temporarily disabled for testing
+    schema: memoriesRouteSchema,
     handler: async (request, reply) => {
       try {
         const query = request.query as {

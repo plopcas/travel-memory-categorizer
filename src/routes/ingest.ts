@@ -7,7 +7,7 @@ import { logger } from '../utils/logger';
 
 const ingestRoute: FastifyPluginAsync = async (fastify) => {
   fastify.post('/ingest', {
-    // schema: ingestRouteSchema, // Temporarily disabled for testing
+    schema: ingestRouteSchema,
     handler: async (request, reply) => {
       try {
         const { text, metadata } = request.body as {
