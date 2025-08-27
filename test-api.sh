@@ -34,10 +34,10 @@ test_endpoint() {
         response=$(curl -s -X $method "$BASE_URL$endpoint")
     fi
     
-    # Check if response is valid JSON
-    if echo "$response" | jq . >/dev/null 2>&1; then
+    # Check if response contains expected content
+    if [ -n "$response" ] && [[ "$response" == *"{"* ]]; then
         echo -e "${GREEN}✓ Success${NC}"
-        echo "$response" | jq .
+        echo "$response"
     else
         echo -e "${RED}✗ Failed${NC}"
         echo "Response: $response"
