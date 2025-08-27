@@ -463,6 +463,33 @@ curl "http://localhost:3000/api/memories?country=Italy"
 - Use conventional commit messages
 - Ensure all tests pass before submitting
 
+## Quick Demo
+
+Once the service is running, try these commands:
+
+```bash
+# Add a travel memory
+curl -X POST http://localhost:3000/api/ingest \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Had amazing sushi in Tokyo, best meal of my trip in 2023"}'
+
+# Get all memories
+curl http://localhost:3000/api/memories
+
+# Search for specific content
+curl "http://localhost:3000/api/search?q=sushi"
+```
+
+## Status
+
+✅ **Service is fully functional and ready for use!**
+
+- All API endpoints working
+- Complete processing pipeline implemented
+- Comprehensive error handling
+- Unit tests included
+- Documentation complete
+
 ## License
 
 MIT License - see LICENSE file for details.
